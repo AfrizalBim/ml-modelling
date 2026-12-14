@@ -1,0 +1,303 @@
+{% extends "layout.html" %} 
+
+{% block nav_reg %}active{% endblock %}
+
+{% block title %}Model - Regresi Linear{% endblock %} 
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card shadow border-0">
+        <div class="card-header text-center py-3">
+          <h2 class="mb-0">Regresi Linear</h2>
+        </div>
+        <div class="card-body p-4">
+          <div class="form-group">
+            <label class="d-block h5 font-weight-bold mb-3 text-center"
+              >Dataset</label
+            >
+            <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
+              <label class="btn btn-outline-warning font-weight-bold {{'active' if active_form == 'form_a'}} w-50" id="btnPickA">
+                <input
+                  type="radio"
+                  name="form_choice"
+                  id="chooseFormA"
+                  value="form_a"
+                  {{ 'checked' if active_form == 'form_a' else '' }}
+                />
+                Harga Rumah
+              </label>
+              <label class="btn btn-outline-warning font-weight-bold w-50 {{'active' if active_form != 'form_a'}}" id="btnPickB">
+                <input
+                  type="radio"
+                  name="form_choice"
+                  id="chooseFormB"
+                  value="form_b"
+                  {{ 'checked' if active_form != 'form_a' else '' }}
+                />
+                Concrete Strength
+              </label>
+            </div>
+          </div>
+          <hr />
+
+          <form id="formA" method="POST" action="{{ url_for('predict_regresi_hargaRumah') }}">
+            <input type="hidden" name="form_type" value="form_a" />
+            <h4 class="text-warning">Prediksi Harga Rumah</h4>
+            <h6 class="mb-3">
+              Silahkan masukkan karakteristik rumah untuk diprediksi
+            </h6>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="luasM2">Luas Rumah</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="luasM2"
+                  name="luasM2"
+                  value = "{{ inputs_a.luasM2 if inputs_a  else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="kamar">Jumlah Kamar</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="kamar"
+                  name="kamar"
+                  value = "{{ inputs_a.kamar if inputs_a  else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="kamarMandi">Jumlah Kamar Mandi</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="kamarMandi"
+                  name="kamarMandi"
+                  value = "{{ inputs_a.kamarMandi if inputs_a  else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="usiaRumah">Usia Rumah</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="usiaRumah"
+                  name="usiaRumah"
+                  value = "{{ inputs_a.usiaRumah if inputs_a else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="jarakKota">Jarak ke Kota</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="jarakKota"
+                  name="jarakKota"
+                  value = "{{ inputs_a.jarakKota if inputs_a else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <a href="{{ url_for('page_regresi', form='form_a')}}"  class="btn btn-outline-warning mr-2 font-weight-bold">Reset</a>
+              <button type="submit" class="btn btn-warning font-weight-bold">Prediksi</button>
+            </div>
+
+            {% if prediction_a %}
+            <div class="mt-4 py-3 px-3 bg-warning rounded text-center">
+              <small class="d-block text-dark font-weight-bold"
+                >Hasil Prediksi</small
+              >
+              <div class="h5 font-weight-bold mb-0 mt-1 text-dark">
+                {{ prediction_a }}
+              </div>
+            </div>
+            {% endif %}
+          </form>
+
+          <form id="formB" class="d-none" method="POST" action="{{ url_for('predict_regresi_concreteStr')}}">
+            <input type="hidden" name="form_type" value="form_b" />
+            <h4 class="text-warning">Prediksi Concrete Strength</h4>
+            <h6 class="mb-3">
+              Silahkan masukkan komposisi beton(concrete) untuk memprediksi
+            </h6>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="cement">Cement</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="cement"
+                  name="cement"
+                  value = "{{ inputs_b.cement if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="blast">Blast Furnace Slag</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="blast"
+                  name="blast"
+                  value = "{{ inputs_b.blast if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="flyAsh">Fly Ash</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="flyAsh"
+                  name="flyAsh"
+                  value = "{{ inputs_b.flyAsh if inputs_b  else '' }}"
+                  placeholder="0"
+                  required  
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="water">Water</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="water"
+                  name="water"
+                  value = "{{ inputs_b.water if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="sprPlas">Superplasticizer</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="sprPlas"
+                  name="sprPlas"
+                  value = "{{ inputs_b.sprPlas if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="coarseAgg">Coarse Aggregate</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="coarseAgg"
+                  name="coarseAgg"
+                  value = "{{ inputs_b.coarseAgg if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="fineAgg">Fine Aggregate</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="fineAgg"
+                  name="fineAgg"
+                  value = "{{ inputs_b.fineAgg if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="age">Age</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="age"
+                  name="age"
+                  value = "{{ inputs_b.age if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <a href="{{ url_for('page_regresi', form='form_b') }}"  class="btn btn-outline-warning mr-2 font-weight-bold">Reset</a>
+              <button type="submit" class="btn btn-warning font-weight-bold">Prediksi</button>
+            </div>
+
+            {% if prediction_b %}
+            <div class="mt-4 py-3 px-3 bg-warning rounded text-center">
+              <small class="d-block text-dark font-weight-bold"
+                >Hasil Prediksi</small
+              >
+              <div class="h5 font-weight-bold mb-0 mt-1 text-dark">{{ prediction_b }}</div>
+            </div>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const btnA = document.getElementById("btnPickA");
+    const btnB = document.getElementById("btnPickB");
+    const radioA = document.getElementById("chooseFormA");
+    const radioB = document.getElementById("chooseFormB");
+    const formA = document.getElementById("formA");
+    const formB = document.getElementById("formB");
+    const activeForm = "{{ active_form or 'form_a' }}";
+    
+
+    function showForm(target) {
+      const isA = target === "a";
+      radioA.checked = isA;
+      radioB.checked = !isA;
+
+      formA.classList.toggle("d-none", !isA);
+      formB.classList.toggle("d-none", isA);
+    }
+
+    btnA.addEventListener("click", function () {
+      showForm("a");
+    });
+
+    btnB.addEventListener("click", function () {
+      showForm("b");
+    });
+
+    showForm(activeForm === "form_b" ? "b" : "a");
+
+  });
+</script>
+{% endblock %}

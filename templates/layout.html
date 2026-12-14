@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}{% endblock %}</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+        <style>
+            body{
+                background-color: #0B132B;
+                padding-top: 70px;
+            }
+            main .card{
+                background-color: #14213D;
+                color: #ffffff;
+                padding: 30px 0; 
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55) !important;
+            }
+            .card-header{
+                background-color: #14213D;
+                color: #ffffff;
+            }
+            .navbar{
+                background-color: #14213D;
+                color: #ffffff;
+            }
+            .nav-link{
+                color: #ffffff;
+            }
+            .nav-link:hover{
+                color: #ffc107;
+            }
+
+            .active{
+                color: #ffc107;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <nav class="navbar fixed-top navbar-expand-lg  px-5 py-3">
+                <span class="navbar-brand mb-0 font-weight-bold "><span class="text-warning ">DBD</span> - ML Modeling</span>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                    <div class="navbar-nav ml-auto">
+                    <a class="nav-item nav-link {% block nav_reg %}{% endblock %}" href="{{ url_for('page_regresi') }}">Regresi Linear</a>
+                    <a class="nav-item nav-link {% block nav_knn %}{% endblock %}" href="{{ url_for('page_knn') }}">K-Nearest Neighbors</a>
+                    <a class="nav-item nav-link {% block nav_nb %}{% endblock %}" href="{{ url_for('page_nb') }}">Naive Bayes</a>
+                    <span id="navUnderline" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <div>
+            {% block content %}{% endblock %}
+            </div>
+        </main>
+
+
+        <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+    </body>
+</html>

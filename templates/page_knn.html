@@ -1,0 +1,247 @@
+{% extends "layout.html" %} 
+
+{% block nav_knn %}active{% endblock %}
+
+{% block title %}Model - K-Nearest Neighbors{% endblock %} 
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card shadow border-0">
+        <div class="card-header text-center py-3">
+          <h2 class="mb-0">K-Nearest Neighbors</h2>
+        </div>
+        <div class="card-body p-4">
+          <div class="form-group">
+            <label class="d-block h5 font-weight-bold mb-3 text-center"
+              >Dataset</label
+            >
+            <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
+              <label class="btn btn-outline-warning font-weight-bold {{'active' if active_form == 'form_a'}} w-50" id="btnPickA">
+                <input
+                  type="radio"
+                  name="form_choice"
+                  id="chooseFormA"
+                  value="form_a"
+                  {{ 'checked' if active_form == 'form_a' else '' }}
+                />
+                Iris
+              </label>
+              <label class="btn btn-outline-warning font-weight-bold w-50 {{'active' if active_form != 'form_a'}}" id="btnPickB">
+                <input
+                  type="radio"
+                  name="form_choice"
+                  id="chooseFormB"
+                  value="form_b"
+                  {{ 'checked' if active_form != 'form_a' else '' }}
+                />
+                Balance Scale
+              </label>
+            </div>
+          </div>
+          <hr />
+
+          <form id="formA" method="POST" action="{{ url_for('predict_knn_iris') }}">
+            <input type="hidden" name="form_type" value="form_a" />
+            <h4 class="text-warning">Prediksi Iris</h4>
+            <h6 class="mb-3">
+              Silahkan masukkan karakteristik iris untuk diprediksi
+            </h6>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="SepalL">Sepal Length</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="SepalL"
+                  name="sepalL"
+                  value = "{{ inputs_a.sl if inputs_a  else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="SepalW">Sepal Width</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="SepalW"
+                  name="sepalW"
+                  value = "{{ inputs_a.sw if inputs_a  else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="PetalL">Petal Length</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="PetalL"
+                  name="petalL"
+                  value = "{{ inputs_a.pl if inputs_a  else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="PetalW">Petal Width</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="PetalW"
+                  name="petalW"
+                  value = "{{ inputs_a.pw if inputs_a else '' }}"
+                  placeholder="0.0"
+                  required
+                />
+              </div>
+            </div>
+
+            <small class="mb-3 d-block text-center font-italic text-light"
+              >Prediksi yang akan dihasilkan antara
+              <b>Iris Setosa, Iris Versicolor, Iris Virginica</b></small
+            >
+
+            <div class="d-flex justify-content-end mt-4">
+              <a href="{{ url_for('page_knn', form='form_a')}}"  class="btn btn-outline-warning mr-2 font-weight-bold">Reset</a>
+              <button type="submit" class="btn btn-warning font-weight-bold">Prediksi</button>
+            </div>
+
+            {% if prediction_a %}
+            <div class="mt-4 py-3 px-3 bg-warning rounded text-center">
+              <small class="d-block text-dark font-weight-bold"
+                >Hasil Prediksi</small
+              >
+              <div class="h5 font-weight-bold mb-0 mt-1 text-dark">
+                {{ prediction_a }}
+              </div>
+            </div>
+            {% endif %}
+          </form>
+
+          <form id="formB" class="d-none" method="POST" action="{{ url_for('predict_knn_balance')}}">
+            <input type="hidden" name="form_type" value="form_b" />
+            <h4 class="text-warning">Prediksi Balance Scale</h4>
+            <h6 class="mb-3">
+              Silahkan masukkan berat dan jarak beban untuk diprediksi
+            </h6>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="LWeight">Left Weight</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="LWeight"
+                  name="lWeight"
+                  value = "{{ inputs_b.lw if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="LDis">Left Distance</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="LDis"
+                  name="lDis"
+                  value = "{{ inputs_b.ld if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="RWeight">Right Weight</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="RWeight"
+                  name="rWeight"
+                  value = "{{ inputs_b.rw if inputs_b  else '' }}"
+                  placeholder="0"
+                  required  
+                />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="RDis">Right Distance</label>
+                <input
+                  type="number"
+                  step="any"
+                  class="form-control"
+                  id="RDis"
+                  name="rDis"
+                  value = "{{ inputs_b.rd if inputs_b  else '' }}"
+                  placeholder="0"
+                  required
+                />
+              </div>
+            </div>
+            <small class="mb-3 d-block text-center font-italic text-light"
+              >Prediksi yang akan dihasilkan antara
+              <b>Left, Balance, Right</b></small
+            >
+
+            <div class="d-flex justify-content-end mt-4">
+              <a href="{{ url_for('page_knn', form='form_b') }}"  class="btn btn-outline-warning mr-2 font-weight-bold">Reset</a>
+              <button type="submit" class="btn btn-warning font-weight-bold">Prediksi</button>
+            </div>
+
+            {% if prediction_b %}
+            <div class="mt-4 py-3 px-3 bg-warning rounded text-center">
+              <small class="d-block text-dark font-weight-bold"
+                >Hasil Prediksi</small
+              >
+              <div class="h5 font-weight-bold mb-0 mt-1 text-dark">{{ prediction_b }}</div>
+            </div>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const btnA = document.getElementById("btnPickA");
+    const btnB = document.getElementById("btnPickB");
+    const radioA = document.getElementById("chooseFormA");
+    const radioB = document.getElementById("chooseFormB");
+    const formA = document.getElementById("formA");
+    const formB = document.getElementById("formB");
+    const activeForm = "{{ active_form or 'form_a' }}";
+    
+
+    function showForm(target) {
+      const isA = target === "a";
+      radioA.checked = isA;
+      radioB.checked = !isA;
+
+      formA.classList.toggle("d-none", !isA);
+      formB.classList.toggle("d-none", isA);
+    }
+
+    btnA.addEventListener("click", function () {
+      showForm("a");
+    });
+
+    btnB.addEventListener("click", function () {
+      showForm("b");
+    });
+
+    showForm(activeForm === "form_b" ? "b" : "a");
+
+  });
+</script>
+{% endblock %}
